@@ -4,6 +4,7 @@ import { Award, Bot, Brain, FileText, Lightbulb, Printer, Sparkles } from "lucid
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CartesianGrid, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from "recharts";
+import { Notice } from "@/components/health";
 import { Badge, Button, Card, CardHeader, LinkButton, Markdown, PageHeader, Segmented } from "@/components/ui";
 import { tr } from "@/lib/i18n";
 import { achievements, buildDays, FACTORS, findPatterns, type Finding } from "@/lib/insights";
@@ -61,9 +62,9 @@ export default function InsightsPage() {
       />
 
       {usesDemo && (
-        <p className="rounded-2xl border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
+        <Notice tone="caution" lang={lang} compact alert={false} label={th ? "ข้อมูลจำลอง" : "Simulated"}>
           {th ? "มีข้อมูลตัวอย่าง (จำลอง) รวมอยู่ในการวิเคราะห์นี้" : "This analysis includes simulated demo data."}
-        </p>
+        </Notice>
       )}
 
       <WeeklyReport />

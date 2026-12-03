@@ -27,6 +27,7 @@ import { t, type DictKey } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { useAiStatus } from "@/lib/useAiStatus";
 import { cn } from "@/lib/utils";
+import { TONE } from "./health";
 import { Badge, Button, Dialog } from "./ui";
 import { Onboarding } from "./Onboarding";
 import { ShareButton } from "./Share";
@@ -130,8 +131,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           ))}
         </nav>
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-3 text-xs text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200">
-          <div className="mb-1 flex items-center gap-1.5 font-semibold">
+        <div className={cn("rounded-2xl border p-3 text-xs", TONE.danger.box)}>
+          <div className={cn("mb-1 flex items-center gap-1.5 font-semibold", TONE.danger.title)}>
             <Phone className="size-3.5" /> 1669
           </div>
           {t("emergency_line", lang)}
@@ -217,7 +218,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </Link>
                 ))}
               </div>
-              <p className="mt-4 rounded-xl bg-red-50 p-3 text-xs text-red-800 dark:bg-red-500/10 dark:text-red-200">{t("emergency_line", lang)}</p>
+              <p className={cn("mt-4 rounded-xl border p-3 text-xs font-medium", TONE.danger.box)}>{t("emergency_line", lang)}</p>
             </motion.div>
           </motion.div>
         )}

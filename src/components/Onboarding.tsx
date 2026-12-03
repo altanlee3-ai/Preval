@@ -5,6 +5,7 @@ import { ArrowRight, CheckCircle2, HeartPulse, Languages, Lock, Phone, ShieldAle
 import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { Notice } from "./health";
 import { Button, Segmented } from "./ui";
 
 /** First-visit welcome: explains purpose, safety limits, language and privacy choice. */
@@ -62,12 +63,9 @@ export function Onboarding() {
               {th ? "ข้อมูลจำลองจะมีป้ายกำกับเสมอ" : "Simulated or demo data is always labelled."}
             </li>
           </ul>
-          <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-100">
-            <p className="flex items-center gap-2 font-semibold">
-              <Phone className="size-4" /> {th ? "ในกรณีฉุกเฉิน" : "In an emergency"}
-            </p>
-            <p className="mt-1">{th ? "โทร 1669 (ประเทศไทย) ทันที · สายด่วนสุขภาพจิต 1323 (24 ชม.)" : "Call 1669 (Thailand) right away · Mental health hotline 1323 (24 h)"}</p>
-          </div>
+          <Notice tone="danger" lang={lang} alert={false} className="mt-5" title={<span className="inline-flex items-center gap-1.5"><Phone className="size-4" /> {th ? "ในกรณีฉุกเฉิน" : "In an emergency"}</span>}>
+            {th ? "โทร 1669 (ประเทศไทย) ทันที · สายด่วนสุขภาพจิต 1323 (24 ชม.)" : "Call 1669 (Thailand) right away · Mental health hotline 1323 (24 h)"}
+          </Notice>
           <label className="mt-5 flex cursor-pointer items-center gap-3 text-sm font-medium">
             <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} className="size-5 accent-brand-600" />
             {th ? "ฉันเข้าใจว่าแอปนี้ใช้เพื่อการศึกษาเท่านั้น" : "I understand this app is for education only"}

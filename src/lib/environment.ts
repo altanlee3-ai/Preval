@@ -140,24 +140,37 @@ export function heatCategory(feels: number) {
   return { label: { en: "Extreme danger", th: "อันตรายมาก" }, color: "#7f1d1d", level: 4 };
 }
 
-export function envAdvice(d: EnvData): { icon: "air" | "heat" | "uv" | "humid" | "ok"; text: L }[] {
-  const out: { icon: "air" | "heat" | "uv" | "humid" | "ok"; text: L }[] = [];
+export type AdviceTone = "danger" | "high" | "caution" | "safe" | "info";
+export type Advice = { icon: "air" | "heat" | "uv" | "humid" | "ok"; tone: AdviceTone; text: L };
+
+/** Health considerations for current conditions. `tone` drives the colour coding (red = danger … green = fine). */
+export function envAdvice(d: EnvData): Advice[] {
+  const out: Advice[] = [];
   const aqi = aqiCategory(d.current.aqi);
-  if (aqi.level >= 2)
-    out.push({ icon: "air", text: { en: "Air quality may affect sensitive groups (asthma, heart or lung conditions, children, older adults). Consider reducing long or intense outdoor activity; a well-fitted N95/KN95 mask can reduce PM2.5 exposure.", th: "คุณภาพอากาศอาจส่งผลต่อกลุ่มเสี่ยง (หอบหืด โรคหัวใจหรือปอด เด็ก ผู้สูงอายุ) ควรลดกิจกรรมกลางแจ้งที่นานหรือหนัก หน้ากาก N95/KN95 ช่วยลดการรับฝุ่น PM2.5 ได้" } });
+  if (aqi.level >= 3)
+    out.push({ icon: "air", tone: "danger", text: { en: "Unhealthy air for everyone. Move activity indoors, keep windows closed if outdoor air is worse, and wear a well-fitted N95/KN95 mask if you must be outside. People with asthma, heart or lung conditions should follow their care plan.", th: "อากาศมีผลต่อสุขภาพทุกคน ย้ายกิจกรรมเข้าในอาคาร ปิดหน้าต่างหากอากาศภายนอกแย่กว่า และสวมหน้ากาก N95/KN95 ให้กระชับหากต้องออกไปข้างนอก ผู้ที่เป็นหอบหืด โรคหัวใจหรือปอดควรปฏิบัติตามแผนการรักษา" } });
+  else if (aqi.level === 2)
+    out.push({ icon: "air", tone: "high", text: { en: "Air quality may affect sensitive groups (asthma, heart or lung conditions, children, older adults). Consider reducing long or intense outdoor activity; a well-fitted N95/KN95 mask can reduce PM2.5 exposure.", th: "คุณภาพอากาศอาจส่งผลต่อกลุ่มเสี่ยง (หอบหืด โรคหัวใจหรือปอด เด็ก ผู้สูงอายุ) ควรลดกิจกรรมกลางแจ้งที่นานหรือหนัก หน้ากาก N95/KN95 ช่วยลดการรับฝุ่น PM2.5 ได้" } });
   else if (aqi.level === 1)
-    out.push({ icon: "air", text: { en: "Air quality is acceptable; unusually sensitive people may want to limit prolonged outdoor exertion.", th: "คุณภาพอากาศพอใช้ ผู้ที่ไวต่อมลพิษมากอาจลดการออกแรงกลางแจ้งนาน ๆ" } });
+    out.push({ icon: "air", tone: "caution", text: { en: "Air quality is acceptable; unusually sensitive people may want to limit prolonged outdoor exertion.", th: "คุณภาพอากาศพอใช้ ผู้ที่ไวต่อมลพิษมากอาจลดการออกแรงกลางแจ้งนาน ๆ" } });
   const heat = heatCategory(d.current.apparent);
-  if (heat.level >= 2)
-    out.push({ icon: "heat", text: { en: "High heat stress. Drink water regularly, rest in shade and avoid strenuous activity in the hottest hours (about 11:00–15:00). Know the signs of heat exhaustion.", th: "ความร้อนสูง ดื่มน้ำสม่ำเสมอ พักในที่ร่ม หลีกเลี่ยงกิจกรรมหนักช่วงร้อนจัด (ประมาณ 11:00–15:00) และรู้จักอาการเพลียแดด" } });
-  else if (heat.level === 1) out.push({ icon: "heat", text: { en: "Warm conditions — keep hydrated during activity.", th: "อากาศค่อนข้างร้อน ควรดื่มน้ำระหว่างทำกิจกรรม" } });
-  if (d.current.uv >= 6 || Math.max(...d.daily.slice(0, 1).map((x) => x.uvMax)) >= 8)
-    out.push({ icon: "uv", text: { en: "High UV today. Use shade, a hat, sunglasses and SPF 30+ sunscreen around midday.", th: "รังสียูวีสูงวันนี้ ใช้ร่ม หมวก แว่นกันแดด และครีมกันแดด SPF 30+ ช่วงกลางวัน" } });
+  if (heat.level >= 3)
+    out.push({ icon: "heat", tone: "danger", text: { en: "Dangerous heat. Avoid strenuous outdoor activity, stay in shade or a cool room and drink water often. Confusion, fainting or hot dry skin can mean heatstroke — call 1669.", th: "ความร้อนระดับอันตราย หลีกเลี่ยงกิจกรรมหนักกลางแจ้ง อยู่ในที่ร่มหรือห้องเย็น และดื่มน้ำบ่อย ๆ หากสับสน เป็นลม หรือผิวร้อนแห้ง อาจเป็นโรคลมแดด โทร 1669" } });
+  else if (heat.level === 2)
+    out.push({ icon: "heat", tone: "high", text: { en: "High heat stress. Drink water regularly, rest in shade and avoid strenuous activity in the hottest hours (about 11:00–15:00). Know the signs of heat exhaustion.", th: "ความร้อนสูง ดื่มน้ำสม่ำเสมอ พักในที่ร่ม หลีกเลี่ยงกิจกรรมหนักช่วงร้อนจัด (ประมาณ 11:00–15:00) และรู้จักอาการเพลียแดด" } });
+  else if (heat.level === 1) out.push({ icon: "heat", tone: "caution", text: { en: "Warm conditions — keep hydrated during activity.", th: "อากาศค่อนข้างร้อน ควรดื่มน้ำระหว่างทำกิจกรรม" } });
+  const uvMax = Math.max(d.current.uv, ...d.daily.slice(0, 1).map((x) => x.uvMax));
+  if (d.current.uv >= 6 || uvMax >= 8)
+    out.push({ icon: "uv", tone: uvMax >= 8 ? "high" : "caution", text: { en: "High UV today. Use shade, a hat, sunglasses and SPF 30+ sunscreen around midday.", th: "รังสียูวีสูงวันนี้ ใช้ร่ม หมวก แว่นกันแดด และครีมกันแดด SPF 30+ ช่วงกลางวัน" } });
   if (d.current.humidity >= 80)
-    out.push({ icon: "humid", text: { en: "Very humid: sweat evaporates less, so the body cools less effectively. Standing water after rain can increase mosquito breeding.", th: "ความชื้นสูงมาก เหงื่อระเหยได้น้อย ร่างกายระบายความร้อนได้ไม่ดี น้ำขังหลังฝนตกอาจเพิ่มแหล่งเพาะพันธุ์ยุง" } });
-  if (!out.length) out.push({ icon: "ok", text: { en: "No notable environmental health concerns right now.", th: "ขณะนี้ไม่มีข้อกังวลด้านสุขภาพสิ่งแวดล้อมที่สำคัญ" } });
-  return out;
+    out.push({ icon: "humid", tone: "info", text: { en: "Very humid: sweat evaporates less, so the body cools less effectively. Standing water after rain can increase mosquito breeding.", th: "ความชื้นสูงมาก เหงื่อระเหยได้น้อย ร่างกายระบายความร้อนได้ไม่ดี น้ำขังหลังฝนตกอาจเพิ่มแหล่งเพาะพันธุ์ยุง" } });
+  if (!out.length) out.push({ icon: "ok", tone: "safe", text: { en: "No notable environmental health concerns right now.", th: "ขณะนี้ไม่มีข้อกังวลด้านสุขภาพสิ่งแวดล้อมที่สำคัญ" } });
+  const rank: Record<AdviceTone, number> = { danger: 0, high: 1, caution: 2, info: 3, safe: 4 };
+  return out.sort((a, b) => rank[a.tone] - rank[b.tone]);
 }
+
+/** Text colour that keeps a category hex readable on light and dark backgrounds. */
+export const readable = (hex: string) => `color-mix(in oklab, ${hex} 62%, var(--text))`;
 
 /** US NWS heat index (Rothfusz regression) from air temperature (°C) and relative humidity (%). Returns °C. */
 export function heatIndexC(tempC: number, rh: number): number {

@@ -1,10 +1,11 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Activity, Apple, ArrowRight, BedDouble, CheckCircle2, ExternalLink, HandHeart, Leaf, ShieldCheck, Stethoscope, Syringe, XCircle, Brain, ChevronDown, Cross } from "lucide-react";
+import { Activity, Apple, ArrowRight, BedDouble, CheckCircle2, ExternalLink, HandHeart, Leaf, ShieldCheck, Stethoscope, Syringe, XCircle, Brain, ChevronDown, Cross, GraduationCap, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FIRST_AID } from "@/lib/firstAid";
 import { BreathingCard } from "@/components/Breathing";
+import { Notice, TONE, ToneTag } from "@/components/health";
 import { Button, Card, CardHeader, Dialog, Item, PageHeader, Stagger } from "@/components/ui";
 import { tr, type L } from "@/lib/i18n";
 import { TOPICS, type Topic } from "@/lib/prevention";
@@ -130,14 +131,15 @@ export default function PreventionPage() {
                   <li key={i}>{tr(st, lang)}</li>
                 ))}
               </ol>
-              <p className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-900 dark:bg-red-500/10 dark:text-red-100">
-                <span className="font-semibold">{lang === "th" ? "ขอความช่วยเหลือเมื่อ: " : "Get help if: "}</span>
+              <Notice tone="danger" lang={lang} compact alert={false} className="mt-3" title={lang === "th" ? "ขอความช่วยเหลือเมื่อ" : "Get help if"}>
                 {tr(f.call, lang)}
-              </p>
+              </Notice>
             </details>
           ))}
         </div>
       </Card>
+
+      <TeachForward lang={lang} />
 
       <Card>
         <CardHeader icon={<Brain className="size-5" />} title={lang === "th" ? "ทดสอบความรู้" : "Quick knowledge check"} subtitle={lang === "th" ? "4 คำถาม — ไม่มีการบันทึกคะแนน" : "4 questions — scores aren't saved"} />
@@ -195,18 +197,18 @@ export default function PreventionPage() {
             <ul className="space-y-2.5">
               {open.points.map((p, i) => (
                 <li key={i} className="flex gap-2.5 text-sm">
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-teal-500" />
+                  <CheckCircle2 className={cn("mt-0.5 size-4 shrink-0", TONE.safe.iconCls)} />
                   {tr(p, lang)}
                 </li>
               ))}
             </ul>
+            <p className="flex items-center gap-2 text-xs text-muted">
+              <ToneTag tone="safe" lang={lang} /> {lang === "th" ? "สีเขียว = นิสัยที่ช่วยลดความเสี่ยง" : "Green = habits that lower your risk"}
+            </p>
             {open.myth && (
-              <div className="rounded-xl bg-brand-50 p-3 text-sm dark:bg-brand-500/10">
-                <p className="font-semibold">
-                  {lang === "th" ? "ความเชื่อผิด ๆ" : "Myth check"}: {tr(open.myth.q, lang)}
-                </p>
-                <p className="mt-1 text-muted">{tr(open.myth.a, lang)}</p>
-              </div>
+              <Notice tone="learn" lang={lang} label={lang === "th" ? "ความเชื่อผิด ๆ" : "Myth check"} title={tr(open.myth.q, lang)} alert={false}>
+                {tr(open.myth.a, lang)}
+              </Notice>
             )}
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-muted">{lang === "th" ? "แหล่งที่มา" : "Sources"}</p>
@@ -224,5 +226,41 @@ export default function PreventionPage() {
         )}
       </Dialog>
     </div>
+  );
+}
+
+/** Education: knowledge is most useful when it's passed on. General, source-backed ideas only, no statistics. */
+const TEACH: { who: L; what: L }[] = [
+  { who: { en: "Younger brothers, sisters or students", th: "น้อง ๆ หรือนักเรียนรุ่นเล็ก" }, what: { en: "Wash hands together for 20 seconds (two 'Happy Birthday' songs) before eating and after the toilet.", th: "ล้างมือด้วยกัน 20 วินาที (ร้องแฮปปี้เบิร์ทเดย์ 2 รอบ) ก่อนกินข้าวและหลังเข้าห้องน้ำ" } },
+  { who: { en: "Parents and grandparents", th: "พ่อแม่และปู่ย่าตายาย" }, what: { en: "Show them how to check the air quality and heat level before going out, and what red and orange warnings mean.", th: "สอนวิธีตรวจคุณภาพอากาศและความร้อนก่อนออกจากบ้าน และความหมายของคำเตือนสีแดงและสีส้ม" } },
+  { who: { en: "Friends and classmates", th: "เพื่อนและเพื่อนร่วมชั้น" }, what: { en: "Try the knowledge check together and talk about why each answer is right.", th: "ทำแบบทดสอบความรู้ด้วยกัน และคุยกันว่าทำไมคำตอบนั้นถึงถูก" } },
+  { who: { en: "Everyone", th: "ทุกคน" }, what: { en: "Before sharing a health claim, ask: where does this come from? Check it against WHO, the Thai Ministry of Public Health or another official source.", th: "ก่อนแชร์ข้อมูลสุขภาพ ให้ถามว่า มาจากไหน? ตรวจสอบกับ WHO กระทรวงสาธารณสุข หรือแหล่งทางการอื่น" } },
+];
+
+function TeachForward({ lang }: { lang: "en" | "th" }) {
+  const th = lang === "th";
+  const s = TONE.learn;
+  return (
+    <Card id="teach" className="scroll-mt-24">
+      <CardHeader
+        icon={<GraduationCap className="size-5" />}
+        title={th ? "เรียนรู้แล้วส่งต่อ" : "Learn it, then teach it"}
+        subtitle={
+          th
+            ? "เป้าหมายของ Prevo คือให้ความรู้กับคนวันนี้และคนรุ่นต่อไป เพื่อให้มีคนป่วยน้อยลง ความรู้ที่ส่งต่อช่วยปกป้องได้มากกว่าหนึ่งคน"
+            : "Prevo's goal is to educate people today and the next generation so fewer people get ill. Knowledge you pass on protects more than one person."
+        }
+      />
+      <ul className="grid gap-3 px-5 pb-5 md:grid-cols-2">
+        {TEACH.map((x) => (
+          <li key={x.who.en} className={cn("rounded-2xl border p-4 text-sm", s.box)}>
+            <p className={cn("flex items-center gap-2 font-semibold", s.title)}>
+              <Users className="size-4" aria-hidden /> {tr(x.who, lang)}
+            </p>
+            <p className="mt-1.5 leading-relaxed">{tr(x.what, lang)}</p>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
