@@ -5,7 +5,7 @@ export const tr = (v: L | string, lang: Lang) => (typeof v === "string" ? v : v[
 
 const dict = {
   appName: { en: "Prevo", th: "Prevo" },
-  tagline: { en: "Health awareness & illness prevention", th: "ความรู้สุขภาพและการป้องกันโรค" },
+  tagline: { en: "Warn · Prevent · Educate", th: "เตือน · ป้องกัน · ให้ความรู้" },
   nav_home: { en: "Home", th: "หน้าหลัก" },
   nav_analyze: { en: "Symptom Check", th: "ตรวจอาการ" },
   nav_tracker: { en: "Tracker", th: "บันทึกอาการ" },

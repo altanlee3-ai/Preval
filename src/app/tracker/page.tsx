@@ -4,7 +4,7 @@ import { Activity, BarChart3, ClipboardCopy, Database, Download, FileText, Penci
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { CheckHistory } from "@/components/CheckHistory";
-import { SeverityPill } from "@/components/health";
+import { Notice, SeverityPill } from "@/components/health";
 import { Badge, Button, Card, CardHeader, Dialog, Field, inputCls, PageHeader, Segmented } from "@/components/ui";
 import { t, tr, type Lang } from "@/lib/i18n";
 import { useStore, type SymptomRecord } from "@/lib/store";
@@ -93,12 +93,14 @@ export default function TrackerPage() {
       />
 
       {hasDemo && (
-        <div className="flex flex-col gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100">
+        <Notice tone="caution" lang={lang} compact alert={false} label={lang === "th" ? "ข้อมูลจำลอง" : "Simulated"}>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <span>{lang === "th" ? "มีข้อมูลตัวอย่าง (ข้อมูลจำลองสำหรับการนำเสนอ) ในกราฟ — ทำเครื่องหมาย “ตัวอย่าง”" : "Demonstration records (simulated, for presentations) are included and marked “Demo”."}</span>
           <Button size="sm" variant="outline" onClick={clearDemoRecords}>
             {lang === "th" ? "ลบข้อมูลตัวอย่าง" : "Remove demo data"}
           </Button>
-        </div>
+          </div>
+        </Notice>
       )}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

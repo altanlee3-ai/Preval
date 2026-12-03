@@ -6,9 +6,10 @@ import { useMemo, useState } from "react";
 import { Area, AreaChart, ResponsiveContainer } from "recharts";
 import { CheckHistory } from "@/components/CheckHistory";
 import { WellnessCard } from "@/components/Wellness";
-import { DataSourceTag, Gauge, LevelBadge } from "@/components/health";
+import { DataSourceTag, Gauge, LevelBadge, Notice } from "@/components/health";
+import { MissionCard } from "@/components/Mission";
 import { Card, CardHeader, Item, LinkButton, Stagger, Badge } from "@/components/ui";
-import { aqiCategory, heatCategory, uvCategory } from "@/lib/environment";
+import { aqiCategory, envAdvice, heatCategory, readable, uvCategory } from "@/lib/environment";
 import { t, tr, type L } from "@/lib/i18n";
 import { DAILY_TIPS } from "@/lib/prevention";
 import { useStore } from "@/lib/store";
@@ -145,6 +146,11 @@ export default function Home() {
         </Card>
       </Item>
 
+      {/* Mission: warn, prevent, educate */}
+      <Item>
+        <MissionCard lang={lang} />
+      </Item>
+
       {/* Overview tiles */}
       <Item className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Card className="p-4">
@@ -216,6 +222,17 @@ export default function Home() {
                     <Stat icon={<Droplets className="size-4" />} label={lang === "th" ? "ความชื้น" : "Humidity"} value={`${Math.round(env.current.humidity)}%`} tag={env.current.humidity >= 80 ? (lang === "th" ? "สูงมาก" : "Very humid") : ""} color="#0ea5e9" />
                     <Stat icon={<Sun className="size-4" />} label={lang === "th" ? "ดัชนียูวี" : "UV index"} value={env.current.uv.toFixed(0)} tag={uv ? tr(uv.label, lang) : ""} color={uv?.color} />
                   </div>
+                  <ul className="mt-4 grid gap-2 md:grid-cols-2" aria-label={lang === "th" ? "คำเตือนตอนนี้" : "Warnings right now"}>
+                    {envAdvice(env)
+                      .slice(0, 2)
+                      .map((a, i) => (
+                        <li key={i}>
+                          <Notice tone={a.tone} lang={lang} compact alert={false} className="h-full">
+                            {tr(a.text, lang)}
+                          </Notice>
+                        </li>
+                      ))}
+                  </ul>
                   <div className="mt-4">
                     <DataSourceTag live={env.source === "live"} source={env.source === "live" ? "Open-Meteo.com (CC BY 4.0)" : lang === "th" ? "ข้อมูลจำลอง — เชื่อมต่อข้อมูลจริงไม่ได้" : "Simulated — live source unreachable"} time={env.fetchedAt} lang={lang} />
                   </div>
@@ -369,7 +386,8 @@ function Stat({ icon, label, value, tag, color }: { icon: React.ReactNode; label
       </div>
       <div className="mt-1 text-xl font-bold tabular-nums">{value}</div>
       {tag && (
-        <div className="text-xs font-medium" style={{ color }}>
+        <div className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold" style={{ color: color ? readable(color) : undefined }}>
+          {color && <span className="size-1.5 rounded-full" style={{ background: color }} />}
           {tag}
         </div>
       )}

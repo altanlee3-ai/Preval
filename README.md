@@ -4,6 +4,29 @@
 
 Prevo is an educational, privacy-first web app. It helps people understand their symptoms, learn when to seek care, keep track of how they feel, and see environmental and public-health information. **It does not diagnose, prescribe or give medicine doses.**
 
+## Project objectives: Warn · Prevent · Educate
+
+We don't only want to warn people about diseases. We want to:
+
+1. **Warn** people about health risks early and clearly, with colour-coded warnings.
+2. **Prevent** illness, or slow it down, with simple evidence-based daily habits and advice on when to get care.
+3. **Educate** the population and the next generation, so that disease rates and the risk of people getting ill go down over time. The Prevention Center has a "Learn it, then teach it" section with ideas for passing knowledge on to family, friends and younger students.
+
+## Colour-coded warnings
+
+Warnings use one colour per meaning, everywhere in the app (symptom results, environment alerts, first aid, prevention tips):
+
+| Colour | Label | Meaning |
+|---|---|---|
+| 🔴 Red | **Urgent** | Danger: get help now (call 1669 in Thailand) |
+| 🟠 Orange | **Warning** | Higher risk: act soon or get advice from a health professional |
+| 🟡 Amber | **Caution** | Take care: watch and adjust (also used for simulated/demo data) |
+| 🟢 Green | **Healthy habit** | Safe: good habits that protect you |
+| 🔵 Blue | **Info** | Information that's good to know |
+| 🟣 Indigo | **Learn** | Knowledge to learn and pass on (myth checks, teaching ideas) |
+
+Colour is never the only signal: each warning also has its own icon and a word label, so it works for colour-blind readers, in print and with screen readers. Colours are tuned for contrast in light, dark and high-contrast modes. The shared component is `Notice` / `ColorKey` in `src/components/health.tsx`.
+
 ---
 
 ## Quick start
@@ -71,14 +94,14 @@ Notes:
 
 | Page | What it does |
 |---|---|
-| **Home** | Greeting, a daily Prevo score (0–100 from sleep, water, activity, mood and habits; a guide, not a medical score), daily wellness check-in (sleep, water, activity, mood) with a 7-day chart and streak, environment snapshot, recent records, habit reminders, tips, community-health info |
+| **Home** | Greeting, the project mission (Warn · Prevent · Educate) with a colour guide, the top colour-coded environment warnings, a daily Prevo score (0–100 from sleep, water, activity, mood and habits; a guide, not a medical score), daily wellness check-in (sleep, water, activity, mood) with a 7-day chart and streak, environment snapshot, recent records, habit reminders, tips, community-health info |
 | **Symptom Check** | A 4-step wizard: emergency warning signs, 77 searchable symptoms in 9 groups, free-text description, duration, severity and context. It gives a 4-level concern indicator and shows *what influenced it*, plus possible general causes, warning signs, when to seek care, prevention, and limitations |
 | **Tracker** | Add, edit and delete symptom records, see severity-over-time and frequency charts, and create a summary to share with a health professional (copy, .txt or print). A history of past symptom checks is shown below. Demo data is clearly labelled |
 | **Insights** | Pattern finder: compares symptom severity on days you met each sleep, water, activity and mood goal with days you didn't, with Pearson correlation and a scatter chart, plus an optional AI explanation (only summary numbers are sent). Also a printable 7-day health report and achievement badges |
 | **Assistant** | Chat for general health-education questions, with voice input and read-aloud (browser speech). Emergency wording triggers an urgent-care banner |
-| **Environment** | Live air quality (US AQI, PM2.5/PM10), temperature, "feels like" heat, humidity, UV and a 7-day outlook, with health advice and an hour-by-hour "best time to be active outdoors" planner. Data from Open-Meteo |
+| **Environment** | Live air quality (US AQI, PM2.5/PM10), temperature, "feels like" heat, humidity, UV and a 7-day outlook, with colour-coded health advice (red/orange/amber/green, most serious first) and an hour-by-hour "best time to be active outdoors" planner. Data from Open-Meteo |
 | **Disease Trends** | Live annual WHO Global Health Observatory data (TB incidence, measles cases) by country, plus links to official warning sources and a clearly **SIMULATED** seasonal-pattern teaching chart |
-| **Prevention** | 8 evidence-based topic cards with sources, a guided breathing exercise, first-aid basics (cuts, burns, nosebleeds, heat, sprains, bites, choking), plus a knowledge quiz |
+| **Prevention** | 8 evidence-based topic cards with sources, a guided breathing exercise, first-aid basics (cuts, burns, nosebleeds, heat, sprains, bites, choking) with red "Get help if" warnings, "Learn it, then teach it" ideas for sharing knowledge with others, plus a knowledge quiz |
 | **Research** | Objectives, the 3 phases, a comparison of existing app types, a feature checklist, a SUS usability survey, timed usability tasks, live performance and safety tests, and known limitations. Results can be exported as CSV |
 | **Settings & Privacy** | Theme, English/Thai, text size, high contrast, reduced motion, area, reminders, consent, JSON export, a one-click **presentation demo** (labelled example data) and **delete all data** |
 

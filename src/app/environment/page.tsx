@@ -1,11 +1,11 @@
 "use client";
 
-import { CloudSun, Droplets, LocateFixed, RefreshCw, Sun, Thermometer, Wind, AlertTriangle, CheckCircle2, Leaf, Flame, CloudRain, Footprints } from "lucide-react";
+import { CloudSun, Droplets, LocateFixed, RefreshCw, Sun, Thermometer, Wind, CheckCircle2, Leaf, Flame, CloudRain, Footprints } from "lucide-react";
 import { useState } from "react";
 import { Area, AreaChart, Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, ReferenceLine } from "recharts";
-import { DataSourceTag, Gauge } from "@/components/health";
+import { ColorKey, DataSourceTag, Gauge, Notice } from "@/components/health";
 import { Button, Card, CardHeader, PageHeader, inputCls } from "@/components/ui";
-import { aqiCategory, envAdvice, heatCategory, outdoorPlan, PLACES, uvCategory } from "@/lib/environment";
+import { aqiCategory, envAdvice, heatCategory, outdoorPlan, PLACES, readable, uvCategory } from "@/lib/environment";
 import { tr } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { useEnvironment } from "@/lib/useEnvironment";
@@ -13,6 +13,13 @@ import { cn, formatDate } from "@/lib/utils";
 
 const tooltipStyle = { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, color: "var(--text)" };
 const ADVICE_ICON = { air: Wind, heat: Flame, uv: Sun, humid: CloudRain, ok: CheckCircle2 };
+const ADVICE_TOPIC = {
+  air: { en: "Air quality", th: "คุณภาพอากาศ" },
+  heat: { en: "Heat", th: "ความร้อน" },
+  uv: { en: "Sun / UV", th: "แดด / ยูวี" },
+  humid: { en: "Humidity", th: "ความชื้น" },
+  ok: { en: "All clear", th: "ปลอดภัยดี" },
+};
 
 export default function EnvironmentPage() {
   const { settings, updateSettings, toast } = useStore();
@@ -93,12 +100,11 @@ export default function EnvironmentPage() {
             lang={lang}
           />
           {data.source === "simulated" && (
-            <p className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+            <Notice tone="caution" lang={lang} compact label={lang === "th" ? "ข้อมูลจำลอง" : "Simulated"}>
               {lang === "th"
                 ? `ไม่สามารถเชื่อมต่อแหล่งข้อมูลจริง (${data.error ?? "ไม่ทราบสาเหตุ"}) ค่าด้านล่างเป็นข้อมูลจำลอง ไม่ใช่สภาพอากาศจริง`
                 : `Couldn't reach the live data source (${data.error ?? "unknown reason"}). The values below are SIMULATED and do not describe real conditions.`}
-            </p>
+            </Notice>
           )}
         </div>
       )}
@@ -123,17 +129,32 @@ export default function EnvironmentPage() {
 
           <Card>
             <CardHeader icon={<CheckCircle2 className="size-5" />} title={lang === "th" ? "ข้อควรพิจารณาด้านสุขภาพวันนี้" : "Health considerations right now"} subtitle={lang === "th" ? "คำแนะนำทั่วไปตามเกณฑ์ของ EPA, WHO และ NWS" : "General guidance based on US EPA, WHO and US NWS thresholds"} />
-            <ul className="grid gap-3 px-5 pb-5 md:grid-cols-2">
+            <ul className="grid gap-3 px-5 md:grid-cols-2">
               {envAdvice(data).map((a, i) => {
                 const I = ADVICE_ICON[a.icon];
                 return (
-                  <li key={i} className="surface-2 flex gap-3 rounded-xl p-3.5 text-sm">
-                    <I className="mt-0.5 size-5 shrink-0 text-teal-600" />
-                    {tr(a.text, lang)}
+                  <li key={i}>
+                    <Notice
+                      tone={a.tone}
+                      lang={lang}
+                      title={
+                        <span className="inline-flex items-center gap-1.5">
+                          <I className="size-4" aria-hidden /> {tr(ADVICE_TOPIC[a.icon], lang)}
+                        </span>
+                      }
+                      className="h-full"
+                      alert={false}
+                    >
+                      {tr(a.text, lang)}
+                    </Notice>
                   </li>
                 );
               })}
             </ul>
+            <details className="px-5 pb-5 pt-3 text-sm">
+              <summary className="cursor-pointer font-medium text-brand-600 dark:text-brand-400">{lang === "th" ? "สีหมายถึงอะไร?" : "What do the colours mean?"}</summary>
+              <ColorKey lang={lang} className="mt-3" tones={["danger", "high", "caution", "safe", "info"]} />
+            </details>
           </Card>
 
           <OutdoorPlanner data={data} lang={lang} />
@@ -192,7 +213,7 @@ export default function EnvironmentPage() {
                   <p className="mt-1 text-lg font-bold tabular-nums">
                     {Math.round(d.max)}° <span className="text-sm font-medium text-muted">{Math.round(d.min)}°</span>
                   </p>
-                  <p className="mt-1 text-xs" style={{ color: uvCategory(d.uvMax).color }}>
+                  <p className="mt-1 text-xs font-semibold" style={{ color: readable(uvCategory(d.uvMax).color) }}>
                     UV {Math.round(d.uvMax)}
                   </p>
                   <p className="text-xs text-sky-600 dark:text-sky-400">☂ {d.rainProb}%</p>
@@ -232,7 +253,8 @@ function Metric({ icon, title, value, sub, tag, color }: { icon: React.ReactNode
       <p className="mt-3 text-3xl font-bold tabular-nums">{value}</p>
       <p className="mt-1 text-sm text-muted">{sub}</p>
       {tag && (
-        <span className="mt-3 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold" style={{ color, background: `${color}1a` }}>
+        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold" style={{ color: color ? readable(color) : undefined, background: `${color}1f`, borderColor: `${color}66` }}>
+          <span className="size-1.5 rounded-full" style={{ background: color }} />
           {tag}
         </span>
       )}

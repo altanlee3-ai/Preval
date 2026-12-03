@@ -4,6 +4,7 @@ import { CheckCircle2, ClipboardCheck, Database, Download, FlaskConical, Gauge a
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { MissionCard } from "@/components/Mission";
 import { Badge, Button, Card, CardHeader, Field, inputCls, PageHeader } from "@/components/ui";
 import { tr, type L } from "@/lib/i18n";
 import { useStore, type SurveyResponse, type UsabilityResult } from "@/lib/store";
@@ -14,7 +15,8 @@ const tooltipStyle = { background: "var(--surface)", border: "1px solid var(--bo
 const OBJECTIVES: L[] = [
   { en: "Help ordinary people recognise possible health risks earlier and understand their symptoms.", th: "ช่วยให้คนทั่วไปรับรู้ความเสี่ยงด้านสุขภาพได้เร็วขึ้นและเข้าใจอาการของตนเอง" },
   { en: "Combine symptom information with environmental and public-health data in one accessible interface.", th: "รวมข้อมูลอาการกับข้อมูลสิ่งแวดล้อมและสาธารณสุขไว้ในหน้าจอเดียวที่เข้าถึงง่าย" },
-  { en: "Provide clear, evidence-based prevention guidance and advice on when to seek care.", th: "ให้คำแนะนำการป้องกันที่ชัดเจนตามหลักฐาน และบอกว่าเมื่อไรควรพบแพทย์" },
+  { en: "Provide clear, evidence-based prevention guidance and advice on when to seek care, with colour-coded warnings (red, orange, amber, green, blue) that always include an icon and a label.", th: "ให้คำแนะนำการป้องกันที่ชัดเจนตามหลักฐาน และบอกว่าเมื่อไรควรพบแพทย์ พร้อมคำเตือนที่ใช้สีบอกระดับ (แดง ส้ม เหลืองอำพัน เขียว ฟ้า) ที่มีไอคอนและคำกำกับเสมอ" },
+  { en: "Educate the population and the next generation about how illness spreads and how to prevent it, so that disease rates and the risk of illness go down over time.", th: "ให้ความรู้แก่ประชาชนและคนรุ่นต่อไปเรื่องการแพร่กระจายและการป้องกันโรค เพื่อให้อัตราการเกิดโรคและความเสี่ยงต่อการเจ็บป่วยลดลงในระยะยาว" },
   { en: "Evaluate usability, stability and scientific reliability with real users.", th: "ประเมินความใช้งานง่าย ความเสถียร และความน่าเชื่อถือทางวิทยาศาสตร์กับผู้ใช้จริง" },
 ];
 
@@ -58,7 +60,8 @@ const FEATURES: { f: L; href: string }[] = [
   { f: { en: "Disease trends from WHO GHO + official warning sources", th: "แนวโน้มโรคจาก WHO + แหล่งคำเตือนทางการ" }, href: "/trends" },
   { f: { en: "Symptom tracker, charts and shareable summary", th: "ตัวติดตามอาการ กราฟ และสรุปที่แชร์ได้" }, href: "/tracker" },
   { f: { en: "AI health assistant (chat)", th: "ผู้ช่วยสุขภาพ AI (แชท)" }, href: "/assistant" },
-  { f: { en: "Prevention center + knowledge check", th: "ศูนย์การป้องกัน + แบบทดสอบความรู้" }, href: "/prevention" },
+  { f: { en: "Prevention center + knowledge check + “Learn it, then teach it”", th: "ศูนย์การป้องกัน + แบบทดสอบความรู้ + “เรียนรู้แล้วส่งต่อ”" }, href: "/prevention" },
+  { f: { en: "Colour-coded warnings by severity (with icons and labels, not colour alone)", th: "คำเตือนที่ใช้สีตามความรุนแรง (มีไอคอนและคำกำกับ ไม่ใช้สีอย่างเดียว)" }, href: "/environment" },
   { f: { en: "Privacy controls, consent, Thai/English, dark mode, PWA", th: "การควบคุมความเป็นส่วนตัว ความยินยอม ไทย/อังกฤษ โหมดมืด PWA" }, href: "/settings" },
 ];
 
@@ -114,6 +117,8 @@ export default function ResearchPage() {
           </div>
         }
       />
+
+      <MissionCard lang={lang} showKey={false} />
 
       <div className="grid gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-3">

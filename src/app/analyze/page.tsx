@@ -1,10 +1,10 @@
 "use client";
 
-import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Bot, CheckCircle2, ClipboardList, CloudSun, HeartHandshake, Info, Loader2, Printer, RotateCcw, Save, Search, ShieldCheck, Sparkles, Stethoscope, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Bot, CheckCircle2, ClipboardList, CloudSun, HeartHandshake, Loader2, Printer, RotateCcw, Save, Search, ShieldCheck, Sparkles, Stethoscope, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { MicButton, SpeakButton } from "@/components/Voice";
-import { EmergencyBox, LevelIcon, LevelScale } from "@/components/health";
+import { EmergencyBox, LEVEL_TONE, LevelIcon, LevelScale, Notice, TONE, ToneTag, type Tone } from "@/components/health";
 import { Badge, Button, Card, CardHeader, Chip, Field, inputCls, PageHeader } from "@/components/ui";
 import type { AnalysisResult } from "@/lib/demoCases";
 import { aqiCategory, envAdvice, heatCategory } from "@/lib/environment";
@@ -156,9 +156,9 @@ export default function AnalyzePage() {
           <div key={step} className="page-enter p-5 sm:p-6">
             {step === 0 && (
               <div className="space-y-6">
-                <div className="rounded-2xl border border-red-200 bg-red-50/60 p-4 dark:border-red-500/30 dark:bg-red-500/5">
-                  <p className="flex items-center gap-2 text-sm font-semibold text-red-800 dark:text-red-200">
-                    <TriangleAlert className="size-4" /> {lang === "th" ? "ก่อนอื่น: คุณมีอาการเหล่านี้หรือไม่?" : "First: do you have any of these right now?"}
+                <div className={cn("rounded-2xl border p-4", TONE.danger.box)}>
+                  <p className={cn("flex flex-wrap items-center gap-2 text-sm font-semibold", TONE.danger.title)}>
+                    <ToneTag tone="danger" lang={lang} /> {lang === "th" ? "ก่อนอื่น: คุณมีอาการเหล่านี้หรือไม่?" : "First: do you have any of these right now?"}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {RED_FLAGS.map((f) => (
@@ -223,10 +223,9 @@ export default function AnalyzePage() {
                   <p className="text-xs text-muted">{description.length}/1000</p>
                 </div>
                 {textFlags.length > 0 && (
-                  <p className="flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-800 dark:bg-red-500/10 dark:text-red-200">
-                    <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+                  <Notice tone="danger" lang={lang} compact>
                     {lang === "th" ? "คำอธิบายของคุณอาจมีสัญญาณเตือนฉุกเฉิน — ระบบจะจัดเป็นระดับเร่งด่วนเพื่อความปลอดภัย" : "Your description may mention an emergency warning sign — for safety it will be treated as urgent."}
-                  </p>
+                  </Notice>
                 )}
               </div>
             )}
@@ -371,19 +370,18 @@ function Results({ r, lang, onReset, onSave, saved, canSave, env, placeName }: {
 
       {/* Mode banner */}
       {r.mode === "ai" ? (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-100">
-          <Bot className="size-4" /> {lang === "th" ? "วิเคราะห์โดย AI จริง" : "Live AI analysis"} ({r.model}) · {(r.ms / 1000).toFixed(1)}s
-        </div>
+        <Notice tone="info" lang={lang} compact label="AI">
+          <span className="inline-flex items-center gap-2">
+            <Bot className="size-4" /> {lang === "th" ? "วิเคราะห์โดย AI จริง" : "Live AI analysis"} ({r.model}) · {(r.ms / 1000).toFixed(1)}s
+          </span>
+        </Notice>
       ) : (
-        <div className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100">
-          <p className="flex items-center gap-2 font-semibold">
-            <Info className="size-4" /> {t("demo_mode", lang)} — {lang === "th" ? "ตัวอย่างที่เขียนไว้ล่วงหน้า ไม่ใช่ AI จริง" : "pre-written example, not live AI"}
-          </p>
-          <p className="mt-1">
+        <Notice tone="caution" lang={lang} label={t("demo_mode", lang)} title={lang === "th" ? "ตัวอย่างที่เขียนไว้ล่วงหน้า ไม่ใช่ AI จริง" : "Pre-written example, not live AI"}>
+          <p>
             {r.notice ?? (lang === "th" ? "ยังไม่ได้ตั้งค่าคีย์ AI จึงแสดงกรณีตัวอย่างที่ใกล้เคียงที่สุด:" : "No AI key is configured, so the closest pre-written example case is shown:")} <strong>{a.caseTitle}</strong>.{" "}
             {lang === "th" ? "ระดับความกังวลยังคงคำนวณจากข้อมูลจริงของคุณด้วยกฎความปลอดภัย" : "The concern level is still calculated from your actual answers using the safety rules."}
           </p>
-        </div>
+        </Notice>
       )}
 
       {level === 3 && <EmergencyBox lang={lang}><p className="mt-1">{tr(LEVEL_GUIDANCE[3], lang)}</p></EmergencyBox>}
@@ -404,7 +402,9 @@ function Results({ r, lang, onReset, onSave, saved, canSave, env, placeName }: {
           <div className="mt-5">
             <LevelScale level={level} lang={lang} />
           </div>
-          <p className="mt-5 text-sm leading-relaxed">{tr(LEVEL_GUIDANCE[level], lang)}</p>
+          <Notice tone={LEVEL_TONE[level]} lang={lang} label={t(LEVEL_KEYS[level], lang)} className="mt-5" alert={false}>
+            {tr(LEVEL_GUIDANCE[level], lang)}
+          </Notice>
         </Card>
 
         {/* Factors */}
@@ -456,10 +456,10 @@ function Results({ r, lang, onReset, onSave, saved, canSave, env, placeName }: {
             </div>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <ListBox tone="red" icon={<TriangleAlert className="size-4" />} title={lang === "th" ? "สัญญาณเตือนที่ต้องรีบรักษา" : "Warning signs — get urgent help"} items={a.warningSigns} />
-            <ListBox tone="orange" icon={<Stethoscope className="size-4" />} title={lang === "th" ? "เมื่อไรควรพบบุคลากรทางการแพทย์" : "When to see a health professional"} items={a.whenToSeekCare} />
-            <ListBox tone="blue" icon={<HeartHandshake className="size-4" />} title={lang === "th" ? "การดูแลตนเองทั่วไป" : "General self-care"} items={a.selfCare} />
-            <ListBox tone="teal" icon={<ShieldCheck className="size-4" />} title={lang === "th" ? "การป้องกัน" : "Prevention"} items={a.prevention} />
+            <ListBox tone="danger" icon={<TriangleAlert className="size-4" />} title={lang === "th" ? "สัญญาณเตือนที่ต้องรีบรักษา" : "Warning signs — get urgent help"} items={a.warningSigns} />
+            <ListBox tone="high" icon={<Stethoscope className="size-4" />} title={lang === "th" ? "เมื่อไรควรพบบุคลากรทางการแพทย์" : "When to see a health professional"} items={a.whenToSeekCare} />
+            <ListBox tone="info" icon={<HeartHandshake className="size-4" />} title={lang === "th" ? "การดูแลตนเองทั่วไป" : "General self-care"} items={a.selfCare} />
+            <ListBox tone="safe" icon={<ShieldCheck className="size-4" />} title={lang === "th" ? "การป้องกัน" : "Prevention"} items={a.prevention} />
           </div>
           <div className="rounded-xl border border-soft p-4 text-sm">
             <p className="font-semibold">{lang === "th" ? "ข้อจำกัดและความไม่แน่นอน" : "Limitations & uncertainty"}</p>
@@ -491,11 +491,12 @@ function Results({ r, lang, onReset, onSave, saved, canSave, env, placeName }: {
                 <Badge>AQI {env.current.aqi ?? "—"} · {tr(aqiCategory(env.current.aqi).label, lang)}</Badge>
                 <Badge>{lang === "th" ? "รู้สึกเหมือน" : "Feels like"} {Math.round(env.current.apparent)}°C · {tr(heatCategory(env.current.apparent).label, lang)}</Badge>
               </div>
-              <ul className="space-y-1.5 text-sm">
+              <ul className="grid gap-2 md:grid-cols-2">
                 {envAdvice(env).map((x, i) => (
-                  <li key={i} className="flex gap-2">
-                    <span className="mt-2 size-1.5 shrink-0 rounded-full bg-teal-500" />
-                    {tr(x.text, lang)}
+                  <li key={i}>
+                    <Notice tone={x.tone} lang={lang} compact alert={false} className="h-full">
+                      {tr(x.text, lang)}
+                    </Notice>
                   </li>
                 ))}
               </ul>
@@ -517,17 +518,12 @@ function Results({ r, lang, onReset, onSave, saved, canSave, env, placeName }: {
   );
 }
 
-function ListBox({ title, items, icon, tone }: { title: string; items: string[]; icon: React.ReactNode; tone: "red" | "orange" | "blue" | "teal" }) {
-  const tones = {
-    red: "border-red-200 dark:border-red-500/30 [&_h4]:text-red-700 dark:[&_h4]:text-red-300",
-    orange: "border-orange-200 dark:border-orange-500/30 [&_h4]:text-orange-700 dark:[&_h4]:text-orange-300",
-    blue: "border-brand-200 dark:border-brand-500/30 [&_h4]:text-brand-700 dark:[&_h4]:text-brand-300",
-    teal: "border-teal-200 dark:border-teal-500/30 [&_h4]:text-teal-700 dark:[&_h4]:text-teal-300",
-  };
+function ListBox({ title, items, icon, tone }: { title: string; items: string[]; icon: React.ReactNode; tone: Tone }) {
+  const st = TONE[tone];
   if (!items?.length) return null;
   return (
-    <div className={cn("rounded-xl border p-4", tones[tone])}>
-      <h4 className="flex items-center gap-2 text-sm font-semibold">
+    <div className={cn("rounded-xl border p-4", st.box)}>
+      <h4 className={cn("flex items-center gap-2 text-sm font-semibold", st.title)}>
         {icon} {title}
       </h4>
       <ul className="mt-2 space-y-1.5 text-sm">

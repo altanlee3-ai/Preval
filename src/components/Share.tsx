@@ -4,6 +4,7 @@ import { Check, Copy, QrCode, Share2 } from "lucide-react";
 import qrcode from "qrcode-generator";
 import { useEffect, useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
+import { Notice } from "./health";
 import { Button, Dialog } from "./ui";
 
 /** Header button that shows a QR code of the app link, for presentations and posters. */
@@ -58,9 +59,9 @@ export function ShareButton() {
           <div className="mx-auto mt-4 w-56 rounded-2xl bg-white p-3 shadow-sm [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
           <p className="mt-3 break-all font-mono text-sm">{url}</p>
           {local && (
-            <p className="mt-2 rounded-xl bg-amber-50 p-2 text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">
+            <Notice tone="caution" lang={th ? "th" : "en"} compact alert={false} className="mt-2 text-left text-xs">
               {th ? "นี่คือลิงก์ในเครื่องของคุณ เปิดจากเว็บไซต์ Render เพื่อได้ QR ที่คนอื่นสแกนได้" : "This is a link on your own computer. Open Prevo from your Render website to get a QR code others can scan."}
-            </p>
+            </Notice>
           )}
         </div>
       </Dialog>
